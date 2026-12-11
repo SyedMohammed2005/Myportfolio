@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -83,9 +82,21 @@
   box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  scroll-behavior: auto;
   background-color: #07070a;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-float-delayed,
+  .animate-blink {
+    animation: none !important;
+  }
 }
 
 /* Micro Font Overrides */
