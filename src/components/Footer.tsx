@@ -1,31 +1,18 @@
 import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { useSmoothScroll } from '../context/SmoothScrollContext';
 
 export default function Footer() {
   const { personalInfo, theme } = usePortfolio();
+  const { scrollToSection, scrollToTop } = useSmoothScroll();
   const isLight = theme === 'light';
 
   const handleScrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+    scrollToTop();
   };
 
   const handleScrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 80;
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
+    scrollToSection(id, -80);
   };
 
   return (
@@ -131,4 +118,3 @@ export default function Footer() {
     </footer>
   );
 }
-
