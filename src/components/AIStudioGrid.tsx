@@ -34,7 +34,7 @@ export default function AIStudioGrid() {
       intensity: number;
       maxIntensity: number;
       decay: number;
-      color: string;
+      rgb: string;
     }
 
     interface LightStreak {
@@ -43,7 +43,7 @@ export default function AIStudioGrid() {
       pos: number;
       speed: number;
       length: number;
-      color: string;
+      rgb: string;
       alpha: number;
     }
 
@@ -136,19 +136,19 @@ export default function AIStudioGrid() {
       return () => window.removeEventListener('resize', handleResizeStatic);
     }
 
-    const maxStreaks = isMobileOrCoarse ? 5 : 14;
+    const maxStreaks = isMobileOrCoarse ? 6 : 14;
 
     const spawnStreak = () => {
       if (streaks.length >= maxStreaks) return;
 
       const isHorizontal = Math.random() > 0.5;
-      const color = isLight
+      const rgb = isLight
         ? Math.random() > 0.4
-          ? 'rgba(2, 132, 199, 0.5)'
-          : 'rgba(124, 58, 237, 0.5)'
+          ? '2, 132, 199'
+          : '124, 58, 237'
         : Math.random() > 0.4
-        ? 'rgba(0, 210, 255, 0.4)'
-        : 'rgba(139, 92, 246, 0.4)';
+        ? '0, 210, 255'
+        : '139, 92, 246';
 
       if (isHorizontal) {
         const totalRows = Math.floor(height / gridSize);
@@ -161,7 +161,7 @@ export default function AIStudioGrid() {
           pos: direction === 1 ? -100 : width + 100,
           speed: (1.5 + Math.random() * 2.5) * direction,
           length: 80 + Math.random() * 120,
-          color,
+          rgb,
           alpha: isLight ? 0.25 + Math.random() * 0.35 : 0.15 + Math.random() * 0.25,
         });
       } else {
@@ -175,7 +175,7 @@ export default function AIStudioGrid() {
           pos: direction === 1 ? -100 : height + 100,
           speed: (1.5 + Math.random() * 2.5) * direction,
           length: 80 + Math.random() * 120,
-          color,
+          rgb,
           alpha: isLight ? 0.25 + Math.random() * 0.35 : 0.15 + Math.random() * 0.25,
         });
       }
@@ -191,13 +191,26 @@ export default function AIStudioGrid() {
       mouseRef.current.active = false;
     };
 
+    const handleTouchMove = (e: TouchEvent) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      mouseRef.current.targetX = touch.clientX;
+      mouseRef.current.targetY = touch.clientY;
+      mouseRef.current.active = true;
+    };
+
+    const handleTouchEnd = () => {
+      mouseRef.current.active = false;
+    };
+
     const handleResize = () => resize(false);
 
     window.addEventListener('resize', handleResize, { passive: true });
-    if (!isMobileOrCoarse) {
-      window.addEventListener('mousemove', handleMouseMove, { passive: true });
-      document.addEventListener('mouseleave', handleMouseLeave);
-    }
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
 
     let lastFrameTime = 0;
     const minFrameInterval = isMobileOrCoarse ? 34 : 16; // ~30fps gentle ambient on mobile, 60fps desktop
@@ -215,58 +228,56 @@ export default function AIStudioGrid() {
       const cols = Math.ceil(width / gridSize);
       const rows = Math.ceil(height / gridSize);
 
-      if (!isMobileOrCoarse) {
-        const mouse = mouseRef.current;
-        if (mouse.active) {
-          if (mouse.x === -1000) {
-            mouse.x = mouse.targetX;
-            mouse.y = mouse.targetY;
-          } else {
-            mouse.x += (mouse.targetX - mouse.x) * 0.12;
-            mouse.y += (mouse.targetY - mouse.y) * 0.12;
-          }
+      const mouse = mouseRef.current;
+      if (mouse.active) {
+        if (mouse.x === -1000) {
+          mouse.x = mouse.targetX;
+          mouse.y = mouse.targetY;
         } else {
-          mouse.x += (-1000 - mouse.x) * 0.12;
-          mouse.y += (-1000 - mouse.y) * 0.12;
+          mouse.x += (mouse.targetX - mouse.x) * 0.15;
+          mouse.y += (mouse.targetY - mouse.y) * 0.15;
         }
+      } else {
+        mouse.x += (-1000 - mouse.x) * 0.12;
+        mouse.y += (-1000 - mouse.y) * 0.12;
+      }
 
-        if (mouse.active && mouse.x > 0 && mouse.y > 0) {
-          const mouseGlow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 200);
-          mouseGlow.addColorStop(0, isLight ? 'rgba(14, 165, 233, 0.12)' : 'rgba(0, 210, 255, 0.08)');
-          mouseGlow.addColorStop(0.5, isLight ? 'rgba(168, 85, 247, 0.06)' : 'rgba(139, 92, 246, 0.03)');
-          mouseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = mouseGlow;
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 200, 0, Math.PI * 2);
-          ctx.fill();
+      if (mouse.active && mouse.x > 0 && mouse.y > 0) {
+        const mouseGlow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 200);
+        mouseGlow.addColorStop(0, isLight ? 'rgba(14, 165, 233, 0.14)' : 'rgba(0, 210, 255, 0.1)');
+        mouseGlow.addColorStop(0.5, isLight ? 'rgba(168, 85, 247, 0.07)' : 'rgba(139, 92, 246, 0.04)');
+        mouseGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = mouseGlow;
+        ctx.beginPath();
+        ctx.arc(mouse.x, mouse.y, 200, 0, Math.PI * 2);
+        ctx.fill();
 
-          const mouseCol = Math.round(mouse.x / gridSize);
-          const mouseRow = Math.round(mouse.y / gridSize);
+        const mouseCol = Math.round(mouse.x / gridSize);
+        const mouseRow = Math.round(mouse.y / gridSize);
 
-          for (let dc = -2; dc <= 2; dc++) {
-            for (let dr = -2; dr <= 2; dr++) {
-              const col = mouseCol + dc;
-              const row = mouseRow + dr;
-              if (col >= 0 && col <= cols && row >= 0 && row <= rows) {
-                const dx = col * gridSize - mouse.x;
-                const dy = row * gridSize - mouse.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
+        for (let dc = -2; dc <= 2; dc++) {
+          for (let dr = -2; dr <= 2; dr++) {
+            const col = mouseCol + dc;
+            const row = mouseRow + dr;
+            if (col >= 0 && col <= cols && row >= 0 && row <= rows) {
+              const dx = col * gridSize - mouse.x;
+              const dy = row * gridSize - mouse.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
 
-                if (dist < 120) {
-                  const key = `${col},${row}`;
-                  const intensity = (1 - dist / 120) * 0.8;
-                  const existing = activeNodes.get(key);
+              if (dist < 120) {
+                const key = `${col},${row}`;
+                const intensity = (1 - dist / 120) * 0.8;
+                const existing = activeNodes.get(key);
 
-                  if (!existing || existing.intensity < intensity) {
-                    activeNodes.set(key, {
-                      col,
-                      row,
-                      intensity,
-                      maxIntensity: intensity,
-                      decay: 0.02,
-                      color: isLight ? 'rgba(14, 165, 233, 0.9)' : 'rgba(0, 210, 255, 0.8)',
-                    });
-                  }
+                if (!existing || existing.intensity < intensity) {
+                  activeNodes.set(key, {
+                    col,
+                    row,
+                    intensity,
+                    maxIntensity: intensity,
+                    decay: 0.02,
+                    rgb: isLight ? '14, 165, 233' : '0, 210, 255',
+                  });
                 }
               }
             }
@@ -297,10 +308,7 @@ export default function AIStudioGrid() {
         );
 
         grad.addColorStop(s.speed > 0 ? 0 : 1, 'rgba(0, 0, 0, 0)');
-        grad.addColorStop(
-          s.speed > 0 ? 1 : 0,
-          s.color.replace('0.4', s.alpha.toString()).replace('0.5', s.alpha.toString())
-        );
+        grad.addColorStop(s.speed > 0 ? 1 : 0, `rgba(${s.rgb}, ${s.alpha})`);
 
         ctx.strokeStyle = grad;
         ctx.lineWidth = isLight ? 1.5 : 1.2;
@@ -329,7 +337,7 @@ export default function AIStudioGrid() {
               intensity: 0.1,
               maxIntensity: 0.5 + Math.random() * 0.4,
               decay: 0.02,
-              color: s.color,
+              rgb: s.rgb,
             });
           }
         }
@@ -337,31 +345,22 @@ export default function AIStudioGrid() {
         return true;
       });
 
-      const mouse = mouseRef.current;
       activeNodes.forEach((node, key) => {
         const x = node.col * gridSize;
         const y = node.row * gridSize;
 
-        ctx.fillStyle = node.color
-          .replace('0.4', node.intensity.toString())
-          .replace('0.5', node.intensity.toString());
+        ctx.fillStyle = `rgba(${node.rgb}, ${node.intensity})`;
         ctx.beginPath();
         ctx.arc(x, y, 2 + node.intensity * 3, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = node.color
-          .replace('0.4', (node.intensity * 0.4).toString())
-          .replace('0.5', (node.intensity * 0.4).toString());
+        ctx.strokeStyle = `rgba(${node.rgb}, ${node.intensity * 0.4})`;
         ctx.lineWidth = 0.5;
         ctx.beginPath();
         ctx.arc(x, y, 6 + node.intensity * 10, 0, Math.PI * 2);
         ctx.stroke();
 
-        if (
-          isMobileOrCoarse ||
-          !mouse.active ||
-          Math.hypot(x - mouse.x, y - mouse.y) >= 120
-        ) {
+        if (!mouse.active || Math.hypot(x - mouse.x, y - mouse.y) >= 120) {
           node.intensity -= node.decay;
           if (node.intensity <= 0) {
             activeNodes.delete(key);
@@ -375,10 +374,11 @@ export default function AIStudioGrid() {
     return () => {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
-      if (!isMobileOrCoarse) {
-        window.removeEventListener('mousemove', handleMouseMove);
-        document.removeEventListener('mouseleave', handleMouseLeave);
-      }
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
+      window.removeEventListener('touchcancel', handleTouchEnd);
     };
   }, [isLight]);
 
