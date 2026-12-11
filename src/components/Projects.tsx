@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { ExternalLink, Github, Code, Sparkles, FolderGit2, X, Check, Search, SlidersHorizontal, Filter } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { Project } from '../types';
 
@@ -17,7 +16,8 @@ function ProjectCardItem({ project, isLight, onSelectProject, getCategoryColor }
   const [rotateY, setRotateY] = useState(0);
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const card = e.currentTarget.getBoundingClientRect();
     const cardWidth = card.width;
     const cardHeight = card.height;
@@ -36,41 +36,29 @@ function ProjectCardItem({ project, isLight, onSelectProject, getCategoryColor }
     });
   };
 
-  const handleMouseLeave = () => {
+  const handlePointerLeave = () => {
     setRotateX(0);
     setRotateY(0);
   };
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.92 }}
-      whileHover={{ scale: 1.035, y: -6 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-      style={{ perspective: 1000 }}
-      className="h-full"
-    >
-      <motion.div
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        animate={{
-          rotateX: rotateX,
-          rotateY: rotateY,
+    <div className="h-full md:[perspective:1000px]">
+      <div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={{
+          transform: rotateX || rotateY ? `rotateX(${rotateX}deg) rotateY(${rotateY}deg)` : undefined,
         }}
-        transition={{ type: 'spring', stiffness: 280, damping: 20, mass: 0.5 }}
-        style={{ transformStyle: 'preserve-3d' }}
-        className={`group relative h-full rounded-2xl border transition-colors duration-500 flex flex-col justify-between overflow-hidden shadow-md ${
+        className={`group relative h-full rounded-2xl border transition-all duration-300 md:hover:-translate-y-1.5 flex flex-col justify-between overflow-hidden shadow-md ${
           isLight
             ? 'bg-white border-slate-200 hover:border-cyan-500/80 hover:shadow-2xl hover:shadow-cyan-500/15'
             : 'bg-[#09090e]/90 border-slate-800/80 hover:border-cyan-500/50 hover:shadow-[0_20px_45px_-15px_rgba(0,210,255,0.25)]'
         }`}
         id={`project-card-${project.id}`}
       >
-        {/* Cursor tracking 3D Glare Sheen Overlay */}
+        {/* Cursor tracking 3D Glare Sheen Overlay (desktop mouse hover only) */}
         <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-300 rounded-2xl opacity-0 group-hover:opacity-100 z-30"
+          className="hidden md:block pointer-events-none absolute inset-0 transition-opacity duration-300 rounded-2xl opacity-0 group-hover:opacity-100 z-30"
           style={{
             background: `radial-gradient(500px circle at ${glarePos.x}% ${glarePos.y}%, ${
               isLight ? 'rgba(0, 210, 255, 0.12)' : 'rgba(0, 210, 255, 0.18)'
@@ -78,18 +66,19 @@ function ProjectCardItem({ project, isLight, onSelectProject, getCategoryColor }
           }}
         />
 
-        {/* Card Image with Subtle Zoom-in Animation and 3D Flip Overlay */}
-        <div className="relative aspect-[16/10] [perspective:1000px] border-b border-slate-200 dark:border-slate-900 overflow-hidden">
-          <div className="w-full h-full relative transition-all duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
+        {/* Card Image with Subtle Zoom-in Animation and Desktop 3D Flip Overlay */}
+        <div className="relative aspect-[16/10] md:[perspective:1000px] border-b border-slate-200 dark:border-slate-900 overflow-hidden">
+          <div className="w-full h-full relative transition-all duration-700 md:[transform-style:preserve-3d] md:group-hover:[transform:rotateY(180deg)]">
             
             {/* Front Side: Rich Mockup Visual with Zoom Effect */}
-            <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] z-10 overflow-hidden">
+            <div className="absolute inset-0 w-full h-full md:[backface-visibility:hidden] z-10 overflow-hidden">
               <img
                 src={project.image}
                 alt={project.title}
-                loading="lazy"
+                loading="eager"
+                decoding="async"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-110"
+                className="w-full h-full object-cover object-top transition-transform duration-700 ease-out md:group-hover:scale-110"
               />
               
               {/* Visual overlay with gradient */}
@@ -102,8 +91,8 @@ function ProjectCardItem({ project, isLight, onSelectProject, getCategoryColor }
                 {project.category}
               </span>
 
-              {/* Interactive Flip Hint */}
-              <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded bg-black/75 border border-slate-800 text-[9px] font-mono font-medium text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+              {/* Interactive Flip Hint (desktop only) */}
+              <div className="hidden md:flex absolute bottom-3 right-3 items-center gap-1.5 px-2 py-1 rounded bg-black/75 border border-slate-800 text-[9px] font-mono font-medium text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
                 <Sparkles className="w-2.5 h-2.5 text-cyan-400 animate-pulse" />
                 <span>Hover to Flip Spec</span>
               </div>
@@ -211,8 +200,8 @@ function ProjectCardItem({ project, isLight, onSelectProject, getCategoryColor }
             </div>
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }
 
@@ -328,9 +317,17 @@ export default function Projects() {
       isLight ? 'bg-slate-100/60 border-slate-200' : 'border-slate-900 bg-transparent'
     }`}>
       
-      {/* Ambient background glows */}
-      <div className="absolute top-1/2 left-1/4 w-[500px] h-[500px] rounded-full bg-cyan-500/3 blur-[150px] -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-[450px] h-[450px] rounded-full bg-purple-500/3 blur-[150px] -z-10" />
+      {/* Ambient background glows (zero-blur radial gradients for fast mobile rendering) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-1/4 w-[500px] h-[500px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(6, 182, 212, 0.06) 0%, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 right-1/4 w-[450px] h-[450px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
@@ -353,8 +350,8 @@ export default function Projects() {
         </div>
 
         {/* Search & Filtering Control Panel */}
-        <div className={`w-full max-w-4xl mx-auto mb-16 border rounded-2xl p-6 relative overflow-hidden backdrop-blur-sm shadow-md ${
-          isLight ? 'bg-white border-slate-200' : 'bg-[#09090e]/60 border-slate-800/80 shadow-[0_15px_30px_-15px_rgba(0,0,0,0.5)]'
+        <div className={`w-full max-w-4xl mx-auto mb-16 border rounded-2xl p-6 relative overflow-hidden md:backdrop-blur-sm shadow-md ${
+          isLight ? 'bg-white border-slate-200' : 'bg-[#09090e]/85 border-slate-800/80 shadow-[0_15px_30px_-15px_rgba(0,0,0,0.5)]'
         }`}>
           <div className="space-y-6 relative z-10">
             {/* Top Row: Search Input */}
@@ -493,19 +490,17 @@ export default function Projects() {
             </button>
           </div>
         ) : (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <AnimatePresence mode="popLayout">
-              {filteredProjects.map((project) => (
-                <ProjectCardItem
-                  key={project.id}
-                  project={project}
-                  isLight={isLight}
-                  onSelectProject={setSelectedProject}
-                  getCategoryColor={getCategoryColor}
-                />
-              ))}
-            </AnimatePresence>
-          </motion.div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filteredProjects.map((project) => (
+              <ProjectCardItem
+                key={project.id}
+                project={project}
+                isLight={isLight}
+                onSelectProject={setSelectedProject}
+                getCategoryColor={getCategoryColor}
+              />
+            ))}
+          </div>
         )}
 
         {/* Project Detailed Deep-Dive Modal */}
