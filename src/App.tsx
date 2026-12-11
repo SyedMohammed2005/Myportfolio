@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import AIStudioGrid from './components/AIStudioGrid';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -7,8 +6,10 @@ import AboutSkills from './components/AboutSkills';
 import Projects from './components/Projects';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import SettingsModal from './components/SettingsModal';
 import { PortfolioProvider, usePortfolio } from './context/PortfolioContext';
+import { SmoothScrollProvider } from './context/SmoothScrollContext';
+
+const SettingsModal = lazy(() => import('./components/SettingsModal'));
 
 function MainAppContent() {
   const [activeSection, setActiveSection] = useState('home');
@@ -18,10 +19,10 @@ function MainAppContent() {
 
   useEffect(() => {
     const sectionIds = ['home', 'about', 'skills', 'projects', 'contact'];
-    
+
     const observerOptions = {
       root: null,
-      rootMargin: '-35% 0px -55% 0px', // Tracks mid-viewport triggers
+      rootMargin: '-35% 0px -55% 0px',
       threshold: 0,
     };
 
@@ -41,80 +42,37 @@ function MainAppContent() {
     return () => observer.disconnect();
   }, []);
 
-  // Standard animation motion variants
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 35 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
-      transition: { duration: 0.65, ease: 'easeOut' } 
-    }
-  };
-
   return (
-    <div className={`relative min-h-screen font-sans overflow-x-hidden transition-colors duration-300 ${
-      isLight
-        ? 'bg-white text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900'
-        : 'bg-[#07070a] text-white selection:bg-cyan-500/30 selection:text-white'
-    }`}>
-      
+    <div
+      className={`relative min-h-screen font-sans overflow-x-clip transition-colors duration-300 ${
+        isLight
+          ? 'bg-white text-slate-900 selection:bg-cyan-500/20 selection:text-slate-900'
+          : 'bg-[#07070a] text-white selection:bg-cyan-500/30 selection:text-white'
+      }`}
+    >
       {/* Background Interactive Google AI Studio Style Grid Canvas */}
       <AIStudioGrid />
 
       {/* Glassmorphic Navbar */}
       <Navbar activeSection={activeSection} onOpenSettings={() => setIsSettingsOpen(true)} />
 
-      {/* App Content wrapper */}
+      {/* App Content wrapper — all sections rendered eagerly so nothing lags or hides on mobile scroll */}
       <main className="relative z-10">
-        
-        {/* Home/Hero Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={sectionVariants}
-        >
-          <Hero />
-        </motion.div>
-
-        {/* About & Skills Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={sectionVariants}
-        >
-          <AboutSkills />
-        </motion.div>
-
-        {/* Projects Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={sectionVariants}
-        >
-          <Projects />
-        </motion.div>
-
-        {/* Contact Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-          variants={sectionVariants}
-        >
-          <Contact />
-        </motion.div>
-
+        <Hero />
+        <AboutSkills />
+        <Projects />
+        <Contact />
       </main>
 
       {/* Cybernetic Footer */}
       <Footer />
 
-      {/* Settings / Admin Management Modal */}
-      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
-
+      {/* Settings / Admin Management Modal (lazy-loaded on demand) */}
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -122,8 +80,9 @@ function MainAppContent() {
 export default function App() {
   return (
     <PortfolioProvider>
-      <MainAppContent />
+      <SmoothScrollProvider>
+        <MainAppContent />
+      </SmoothScrollProvider>
     </PortfolioProvider>
   );
 }
-
