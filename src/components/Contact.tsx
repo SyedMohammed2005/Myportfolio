@@ -107,9 +107,17 @@ export default function Contact() {
       isLight ? 'bg-slate-50 border-slate-200' : 'border-slate-900 bg-[#07070a]/40'
     }`}>
       
-      {/* Decorative grids */}
-      <div className="absolute top-1/4 left-0 w-[400px] h-[400px] rounded-full bg-cyan-500/3 blur-[120px] -z-10 animate-pulse" />
-      <div className="absolute bottom-1/4 right-0 w-[400px] h-[400px] rounded-full bg-purple-500/3 blur-[120px] -z-10 animate-pulse" />
+      {/* Decorative ambient glows (zero-blur radial gradients for smooth mobile scrolling) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/4 left-0 w-[400px] h-[400px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(6, 182, 212, 0.07) 0%, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1/4 right-0 w-[400px] h-[400px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(168, 85, 247, 0.07) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
@@ -188,7 +196,7 @@ export default function Contact() {
                     }`}
                     id="contact-linkedin-link"
                   >
-                   https://www.linkedin.com/in/syed-mohammed-pasha-quadri-264530397/
+                    linkedin.com/in/syed-mohammed-pasha-quadri-264530397
                   </a>
                 </div>
               </div>
@@ -388,4 +396,3 @@ export default function Contact() {
     </section>
   );
 }
-
