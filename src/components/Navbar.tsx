@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Menu, X, Code, Terminal, Sun, Moon, Settings } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { useSmoothScroll } from '../context/SmoothScrollContext';
 
 interface NavbarProps {
   activeSection: string;
@@ -9,6 +10,7 @@ interface NavbarProps {
 
 export default function Navbar({ activeSection, onOpenSettings }: NavbarProps) {
   const { theme, toggleTheme } = usePortfolio();
+  const { scrollToSection } = useSmoothScroll();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -26,25 +28,13 @@ export default function Navbar({ activeSection, onOpenSettings }: NavbarProps) {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const handleScrollTo = (id: string) => {
     setIsOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const offset = 80; // height of navbar
-      const bodyRect = document.body.getBoundingClientRect().top;
-      const elementRect = element.getBoundingClientRect().top;
-      const elementPosition = elementRect - bodyRect;
-      const offsetPosition = elementPosition - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
+    scrollToSection(id, -80);
   };
 
   return (
@@ -195,7 +185,8 @@ export default function Navbar({ activeSection, onOpenSettings }: NavbarProps) {
 
       {/* Mobile Navigation Panel */}
       <div
-        className={`fixed inset-y-0 right-0 w-[280px] border-l shadow-2xl backdrop-blur-xl z-50 transform transition-transform duration-300 ease-in-out md:hidden ${
+        data-scroll-prevent
+        className={`fixed inset-y-0 right-0 w-[280px] border-l shadow-2xl backdrop-blur-xl z-50 overflow-y-auto transform transition-transform duration-300 ease-in-out md:hidden ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } ${isLight ? 'bg-white/95 border-slate-200 text-slate-900' : 'bg-[#09090e]/95 border-cyan-500/10 text-white'}`}
         id="mobile-drawer"
@@ -257,4 +248,3 @@ export default function Navbar({ activeSection, onOpenSettings }: NavbarProps) {
     </header>
   );
 }
-
