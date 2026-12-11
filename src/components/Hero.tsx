@@ -3,6 +3,7 @@ import { Mail, ArrowRight, Eye, Terminal, Database, Code, Cpu, Sparkles } from '
 import { motion } from 'motion/react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSmoothScroll } from '../context/SmoothScrollContext';
+// import developerPortrait from '../assets/images/mdportfolio.jpeg';
 import developerPortrait from '../assets/images/mdportfolio.jpeg';
 
 const ResumeModal = lazy(() => import('./ResumeModal'));
