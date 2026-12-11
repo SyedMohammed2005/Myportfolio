@@ -366,9 +366,17 @@ export default function AboutSkills() {
       isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#07070a]/40 border-slate-900'
     }`}>
       
-      {/* Background Decorative Gradient Orbs */}
-      <div className="absolute top-1/4 right-0 w-[400px] h-[400px] rounded-full bg-cyan-500/5 blur-[120px] -z-10" />
-      <div className="absolute bottom-1/4 left-0 w-[400px] h-[400px] rounded-full bg-purple-500/5 blur-[120px] -z-10" />
+      {/* Background Decorative Gradient Orbs (zero-blur radial gradients for 60fps mobile scroll) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/4 right-0 w-[400px] h-[400px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1/4 left-0 w-[400px] h-[400px] rounded-full -z-10"
+        style={{ background: 'radial-gradient(circle, rgba(168, 85, 247, 0.08) 0%, transparent 70%)' }}
+      />
 
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
